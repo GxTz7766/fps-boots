@@ -1,0 +1,78 @@
+-- Script FPS Devourer focado nas ferramentas específicas
+-- Para uso interno e autorizado somente!
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local toolsToSpam = {
+    "bastão Tung",
+    "capa",
+    "medusa",
+    "sentinela",
+    "teia",
+    "contador quântico",
+    "espada"
+}
+
+local RunService = game:GetService("RunService")
+
+local isDevouring = false
+
+local function equipAndUnequip(tool)
+    if not tool then return end
+    if not player.Character then return end
+    
+    -- Equipar
+    tool.Parent = player.Character
+    task.wait(0.15) -- 150ms delay (ajustável)
+    
+    -- Desequipar
+    tool.Parent = player.Backpack
+    task.wait(0.15)
+end
+
+local function devourLoop()
+    while isDevouring do
+        for _, toolName in ipairs(toolsToSpam) do
+            local tool = player.Backpack:FindFirstChild(toolName) or player.Character:FindFirstChild(toolName)
+            if tool and tool:IsA("Tool") then
+                equipAndUnequip(tool)
+            end
+        end
+        task.wait(0.05) -- Pequena pausa entre loops para evitar crash total
+    end
+end
+
+-- GUI básica pra ativar/desativar o devourer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DevourerFPSGui"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 180, 0, 60)
+frame.Position = UDim2.new(0, 20, 0, 100)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BackgroundTransparency = 0.3
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, 0, 1, 0)
+button.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+button.TextColor3 = Color3.new(1,1,1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 22
+button.Text = "Ativar Devourer"
+button.Parent = frame
+
+button.MouseButton1Click:Connect(function()
+    isDevouring = not isDevouring
+    if isDevouring then
+        button.Text = "Parar Devourer"
+        task.spawn(devourLoop)
+    else
+        button.Text = "Ativar Devourer"
+    end
+end)
+
+print("Script FPS Devourer carregado. Use o botão para ativar/parar.")
